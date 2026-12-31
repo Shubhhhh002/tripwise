@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripWise</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body data-theme="light">
+    <header class="header">
+        <h1 class="logo">TripWise</h1>
+        <p class="header-destination" id="header-destination">No destination selected</p>
+        <span class="loading-indicator" id="loading-indicator" hidden>Loading...</span>
+        <button class="ghost-btn" type="button" data-view="trips">Saved Trips</button>
+        <button class="ghost-btn" type="button" data-view="compare">Compare</button>
+        <button class="ghost-btn" id="refresh-btn" type="button">Refresh weather</button>
+        <button class="ghost-btn" id="theme-btn" type="button">Dark mode</button>
+    </header>
+
+    <div class="layout">
+        <nav class="sidebar">
+            <button class="nav-btn active" type="button" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" type="button" data-view="search">Search Destinations</button>
+            <button class="nav-btn" type="button" data-view="trips">Saved Trips</button>
+            <button class="nav-btn" type="button" data-view="compare">Compare Destinations</button>
+            <button class="nav-btn" type="button" data-view="itinerary">Itinerary</button>
+            <button class="nav-btn" type="button" data-view="settings">Settings</button>
+        </nav>
+
+        <main class="workspace">
+
+            <!-- ===== Dashboard ===== -->
+            <section class="view" id="dashboard-view">
+                <div class="card" id="dashboard-empty">
+                    <h2>Welcome to TripWise</h2>
+                    <p class="muted">Pick a destination to see its weather, build an itinerary and track your budget.</p>
+                    <button class="primary-btn" id="go-search" type="button">Search destinations</button>
+                </div>
+
+                <section id="destination-section" hidden>
+                    <div class="card">
+                        <h2 id="destination-name"></h2>
+                        <p class="muted" id="destination-meta"></p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Weather</h3>
+                        <p class="status" id="weather-status"></p>
+                        <button class="ghost-btn" id="retry-weather" type="button" hidden>Retry</button>
+                        <div class="current-weather" id="current-weather" hidden>
+                            <div class="big-temp">
+                                <span id="current-icon"></span>
+                                <span id="current-temp"></span>
+                            </div>
+                            <p id="current-condition"></p>
+                            <div class="detail-grid">
+                                <div class="detail"><span>Feels like</span><strong id="feels-like"></strong></div>
+                                <div class="detail"><span>Humidity</span><strong id="humidity"></strong></div>
+                                <div class="detail"><span>Wind</span><strong id="wind"></strong></div>
+                                <div class="detail"><span>Rain today</span><strong id="rain"></strong></div>
+                                <div class="detail"><span>Sunrise</span><strong id="sunrise"></strong></div>
+                                <div class="detail"><span>Sunset</span><strong id="sunset"></strong></div>
+                            </div>
+                        </div>
+                        <div class="forecast-grid" id="forecast-grid"></div>
+                    </div>
+                </section>
+
+                <form class="card" id="convert-form" novalidate>
+                    <h3>Currency converter</h3>
+                    <div class="row wrap">
+                        <input id="convert-amount" type="text" placeholder="Amount">
+                        <select id="convert-from">
+                            <option>INR</option>
+                            <option>USD</option>
+                            <option>EUR</option>
+                            <option>GBP</option>
+                            <option>JPY</option>
+                            <option>AUD</option>
+                        </select>
+                        <select id="convert-to">
+                            <option>EUR</option>
+                            <option>USD</option>
+                            <option>INR</option>
+                            <option>GBP</option>
+                            <option>JPY</option>
+                            <option>AUD</option>
+                        </select>
+                        <button class="primary-btn" id="convert-btn" type="submit">Convert</button>
+                    </div>
+                    <p class="status" id="convert-status"></p>
+                    <p class="convert-result" id="convert-result"></p>
+                </form>
+
+                <div id="dashboard-slot"></div>
+
+                <p class="muted small">Weather: Open-Meteo. Exchange rates: Frankfurter.</p>
+            </section>
+
+            <!-- ===== Itinerary ===== -->
+            <section class="view" id="itinerary-view" hidden>
+<div id="itinerary-slot"><div id="builder">
+                <div class="card">
+                    <h2>Trip dates</h2>
+                    <div class="row wrap">
+                        <label>Start <input id="trip-start" type="date"></label>
+                        <label>End <input id="trip-end" type="date"></label>
+                    </div>
+                    <p class="status" id="trip-dates-status"></p>
+                </div>
+
+                <div class="card">
+                    <h2>Budget</h2>
+                    <div class="row wrap">
+                        <input id="budget-input" type="text" placeholder="Total budget">
+                        <p class="status" id="budget-status"></p>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="detail"><span>Spent</span><strong id="stat-spent">0</strong></div>
+                        <div class="detail"><span>Remaining</span><strong id="stat-remaining">0</strong></div>
+                        <div class="detail"><span>Daily average</span><strong id="stat-average">0</strong></div>
+                        <div class="detail"><span>Budget used</span><strong id="stat-percent">0%</strong></div>
+                        <div class="detail"><span>Days planned</span><strong id="stat-days">0</strong></div>
+                    </div>
+                    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+                </div>
+
+                <div class="card">
+                    <h2>Itinerary</h2>
+                    <div class="row wrap">
+                        <input id="filter-date" type="date" aria-label="Filter by date">
+                        <select id="filter-category" aria-label="Filter by category">
+                            <option value="all">All categories</option>
+                            <option>Sightseeing</option>
+                            <option>Food</option>
+                            <option>Shopping</option>
+                            <option>Adventure</option>
+                            <option>Transport</option>
+                            <option>Hotel</option>
+                            <option>Other</option>
+                        </select>
+                        <button class="ghost-btn" id="clear-filters" type="button">Clear filters</button>
+                        <button class="primary-btn" id="add-activity-btn" type="button">+ Add activity</button>
+                    </div>
+                    <p class="muted" id="activity-count"></p>
+                    <p class="empty" id="itinerary-empty">No activities yet. Add your first one!</p>
+                    <div id="activity-list"></div>
+                </div>
+
+                <div class="card">
+                    <h3 id="trip-heading">Save this trip</h3>
+                    <div class="row wrap">
+                        <input id="trip-name" type="text" placeholder="Trip name">
+                        <button class="primary-btn" id="save-trip-btn" type="button">Save trip</button>
+                        <button class="ghost-btn" id="save-copy-btn" type="button" hidden>Save as new copy</button>
+                        <button class="ghost-btn" id="new-trip-btn" type="button">Start new trip</button>
+                    </div>
+                    <p class="status" id="trip-status"></p>
+                </div>
+            </div></div>
+            </section>
+
+            <!-- ===== Search ===== -->
+            <section class="view" id="search-view" hidden>
+                <form class="card" id="search-form" novalidate>
+                    <label for="search-input">Search for a destination</label>
+                    <div class="row">
+                        <input id="search-input" type="text" placeholder="For example, Paris" autocomplete="off">
+                        <button class="primary-btn" type="submit">Search</button>
+                    </div>
+                    <p class="status" id="search-status"></p>
+                    <div class="results" id="results-list"></div>
+                </form>
+            </section>
+
+            <!-- ===== Compare ===== -->
+            <section class="view" id="compare-view" hidden>
+                <div class="card">
+                    <h2>Compare destinations</h2>
+                    <div class="row wrap">
+                        <span id="compare-currency-label"></span>
+                        <input id="compare-amount" type="text" value="1000" aria-label="Amount to convert">
+                        <button class="primary-btn" id="compare-btn" type="button">Compare</button>
+                    </div>
+                    <p class="status" id="compare-status"></p>
+                </div>
+                <div class="compare-grid">
+                    <div class="card">
+                        <h3>Destination A</h3>
+                        <div class="row">
+                            <input type="text" id="cmp-a-input" placeholder="Search a city" autocomplete="off">
+                            <button class="ghost-btn" type="button" id="cmp-a-search">Search</button>
+                        </div>
+                        <div class="results" id="cmp-a-results"></div>
+                        <p class="status" id="cmp-a-status"></p>
+                        <button class="ghost-btn" type="button" id="cmp-a-retry" hidden>Retry</button>
+                    </div>
+                    <div class="card">
+                        <h3>Destination B</h3>
+                        <div class="row">
+                            <input type="text" id="cmp-b-input" placeholder="Search a city" autocomplete="off">
+                            <button class="ghost-btn" type="button" id="cmp-b-search">Search</button>
+                        </div>
+                        <div class="results" id="cmp-b-results"></div>
+                        <p class="status" id="cmp-b-status"></p>
+                        <button class="ghost-btn" type="button" id="cmp-b-retry" hidden>Retry</button>
+                    </div>
+                </div>
+                <div class="card" id="compare-table-card" hidden>
+                    <h3>Comparison</h3>
+                    <div class="table-wrap"><table class="compare-table" id="compare-table"></table></div>
+                </div>
+            </section>
+
+            <!-- ===== Settings ===== -->
+            <section class="view" id="settings-view" hidden>
+                <div class="card">
+                    <h2>Settings</h2>
+                    <label for="setting-currency">Home currency (used by the comparison)</label>
+                    <select id="setting-currency">
+                        <option>INR</option>
+                        <option>USD</option>
+                        <option>EUR</option>
+                        <option>GBP</option>
+                        <option>JPY</option>
+                        <option>AUD</option>
+                    </select>
+                    <p class="muted small">Change the theme with the button at the top of the page.</p>
+                    <h3>Saved data</h3>
+                    <button class="danger-btn" id="clear-data-btn" type="button">Clear all saved data</button>
+                    <p class="status" id="settings-status"></p>
+                </div>
+            </section>
+
+            <!-- ===== Saved trips ===== -->
+            <section class="view" id="trips-view" hidden>
+                <div class="card">
+                    <h2>Saved trips</h2>
+                    <p class="empty" id="trips-empty">You have not saved any trips yet.</p>
+                    <div id="trips-list"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===== Activity modal ===== -->
+    <div class="modal" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+        <form class="modal-box" id="activity-form" novalidate>
+            <h2 id="modal-title">Add activity</h2>
+            <label>Title <input type="text" name="title"></label>
+            <label>Location <input type="text" name="location"></label>
+            <div class="row">
+                <label>Date <input type="date" name="date"></label>
+                <label>Category
+                    <select name="category">
+                        <option>Sightseeing</option>
+                        <option>Food</option>
+                        <option>Shopping</option>
+                        <option>Adventure</option>
+                        <option>Transport</option>
+                        <option>Hotel</option>
+                        <option>Other</option>
+                    </select>
+                </label>
+            </div>
+            <div class="row">
+                <label>Start <input type="time" name="start"></label>
+                <label>End <input type="time" name="end"></label>
+                <label>Cost <input type="text" name="cost" value="0"></label>
+            </div>
+            <label>Notes <textarea name="notes" rows="3"></textarea></label>
+            <p class="status error" id="activity-error"></p>
+            <div class="row end">
+                <button class="ghost-btn" id="cancel-modal-btn" type="button">Cancel</button>
+                <button class="primary-btn" type="submit">Save activity</button>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>
